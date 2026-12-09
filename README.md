@@ -2,6 +2,9 @@
 
 A soft, modern personal task manager built with **React (Vite)**, **Tailwind CSS**, **Supabase** (Authentication + PostgreSQL with Row Level Security), and **Netlify** static hosting.
 
+- **Live App:** https://pinkdo-ines.netlify.app
+- **Repository:** https://github.com/HaddabAbdelbasset/pinkdo
+
 Each user signs up, logs in, and manages their own private tasks with a warm pink aesthetic and a deep rose/charcoal dark mode.
 
 ---
