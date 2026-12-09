@@ -1,0 +1,394 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * PinkDo Design Tokens — Light & Deep Rose/Charcoal Dark Theme
+ * ============================================================================ */
+:root {
+  /* Required Brand Palette */
+  --pink-primary: #EC4899;
+  --bg-soft: #FFF1F5;
+  --surface-light: #FCE7F3;
+  --rose-deep: #9D174D;
+  --text-dark: #3B1D2A;
+
+  /* Extended Surface & Semantic Tokens (WCAG AA checked) */
+  --pink-cta: #D61F69;
+  --pink-cta-hover: #BE185D;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #FFF7FA;
+  --surface-hover: #FDF0F6;
+  --text-muted: #754A5C;
+  --text-subtle: #8F6174;
+  --border-soft: #F5CEE0;
+  --border-strong: #ECADCA;
+
+  /* Priority & Status Accents (warm rose-harmonious spectrum, no purple/blue) */
+  --priority-high-bg: #FFE4EA;
+  --priority-high-text: #9F1239;
+  --priority-high-bar: #E11D48;
+
+  --priority-med-bg: #FEF3C7;
+  --priority-med-text: #92400E;
+  --priority-med-bar: #D97706;
+
+  --priority-low-bg: #DCFCE7;
+  --priority-low-text: #166534;
+  --priority-low-bar: #16A34A;
+
+  --overdue-bg: #FFF0F3;
+  --overdue-border: #FDA4AF;
+  --overdue-text: #9F1239;
+
+  /* Soft Warm Rose Shadows */
+  --shadow-card: 0 2px 10px -2px rgba(157, 23, 77, 0.06), 0 1px 3px rgba(59, 29, 42, 0.04);
+  --shadow-elevated: 0 12px 32px -8px rgba(157, 23, 77, 0.14), 0 4px 12px -4px rgba(59, 29, 42, 0.06);
+  --shadow-modal: 0 24px 60px -12px rgba(59, 29, 42, 0.28);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.dark {
+  /* Deep Rose / Charcoal Theme */
+  --pink-primary: #F472B6;
+  --bg-soft: #160F13;
+  --surface-light: #2B1A23;
+  --rose-deep: #FBCFE8;
+  --text-dark: #FDF2F8;
+
+  --pink-cta: #DB2777;
+  --pink-cta-hover: #EC4899;
+  --surface-card: #21151C;
+  --surface-subtle: #281922;
+  --surface-hover: #311F29;
+  --text-muted: #CFA8BA;
+  --text-subtle: #A87E91;
+  --border-soft: #432837;
+  --border-strong: #61394F;
+
+  --priority-high-bg: rgba(225, 29, 72, 0.22);
+  --priority-high-text: #FDA4AF;
+  --priority-high-bar: #FB7185;
+
+  --priority-med-bg: rgba(217, 119, 6, 0.22);
+  --priority-med-text: #FCD34D;
+  --priority-med-bar: #FBBF24;
+
+  --priority-low-bg: rgba(22, 163, 74, 0.22);
+  --priority-low-text: #86EFAC;
+  --priority-low-bar: #4ADE80;
+
+  --overdue-bg: rgba(225, 29, 72, 0.16);
+  --overdue-border: rgba(251, 113, 133, 0.45);
+  --overdue-text: #FDA4AF;
+
+  --shadow-card: 0 2px 12px -2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 28px 64px -12px rgba(0, 0, 0, 0.72);
+}
+
+/* ============================================================================
+ * Base Reset & Typography
+ * ============================================================================ */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-soft);
+    color: var(--text-dark);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--bg-soft);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  /* Prevent iOS Safari auto-zoom when focusing inputs on mobile */
+  @media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  /* High-visibility WCAG AA focus rings for keyboard navigation */
+  *:focus-visible {
+    outline: 2.5px solid var(--pink-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button, a, select, input, textarea {
+    font-family: inherit;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--pink-primary);
+}
+
+/* ============================================================================
+ * Utility Surface Classes
+ * ============================================================================ */
+.pink-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.pink-surface-tint {
+  background-color: var(--surface-light);
+  border: 1px solid var(--border-soft);
+}
+
+.pink-input {
+  background-color: var(--surface-card);
+  border: 1.5px solid var(--border-soft);
+  color: var(--text-dark);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.pink-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.pink-input:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.pink-input:focus {
+  border-color: var(--pink-primary);
+  box-shadow: 0 0 0 3.5px rgba(236, 72, 153, 0.18);
+  outline: none;
+}
+
+.dark .pink-input:focus {
+  box-shadow: 0 0 0 3.5px rgba(244, 114, 182, 0.22);
+}
+
+.pink-btn-primary {
+  background-color: var(--pink-cta);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 4px 14px -3px rgba(214, 31, 105, 0.45);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.pink-btn-primary:hover:not(:disabled) {
+  background-color: var(--pink-cta-hover);
+  box-shadow: 0 8px 20px -4px rgba(190, 24, 93, 0.5);
+  transform: translateY(-1px);
+}
+
+.pink-btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.pink-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pink-btn-secondary {
+  background-color: var(--surface-light);
+  color: var(--rose-deep);
+  border: 1px solid var(--border-soft);
+  font-weight: 500;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 150ms ease;
+}
+
+.pink-btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+/* ============================================================================
+ * Tactile Micro-Animations
+ * ============================================================================ */
+@keyframes checkDraw {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes taskFadeSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes sheetSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: checkDraw 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-check-pop {
+  animation: checkPop 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-task-enter {
+  animation: taskFadeSlide 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-modal-pop {
+  animation: modalPop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 640px) {
+  .animate-sheet-up {
+    animation: modalPop 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.animate-toast-in {
+  animation: toastSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-float-gentle {
+  animation: floatGentle 6s ease-in-out infinite;
+}
+
+/* Editorial blush noise/mesh atmosphere for Auth Hero Panel (warm rose tones only) */
+.auth-rose-panel {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 241, 245, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 85% 78%, rgba(157, 23, 77, 0.52) 0%, transparent 56%),
+    radial-gradient(circle at 75% 18%, rgba(244, 114, 182, 0.55) 0%, transparent 45%),
+    linear-gradient(145deg, #F472B6 0%, #EC4899 45%, #BE185D 82%, #9D174D 100%);
+}
+
+.dark .auth-rose-panel {
+  background:
+    radial-gradient(circle at 20% 22%, rgba(236, 72, 153, 0.38) 0%, transparent 50%),
+    radial-gradient(circle at 82% 80%, rgba(157, 23, 77, 0.6) 0%, transparent 55%),
+    linear-gradient(150deg, #501230 0%, #7C1543 52%, #3B0D23 100%);
+}
+
+/* Subtle progress card blush accent */
+.progress-rose-surface {
+  background:
+    radial-gradient(circle at 96% 12%, rgba(236, 72, 153, 0.14) 0%, transparent 55%),
+    linear-gradient(135deg, var(--surface-card) 0%, var(--surface-subtle) 100%);
+}
+
+.dark .progress-rose-surface {
+  background:
+    radial-gradient(circle at 96% 12%, rgba(244, 114, 182, 0.16) 0%, transparent 55%),
+    linear-gradient(135deg, var(--surface-card) 0%, var(--surface-light) 100%);
+}
+
+/* ============================================================================
+ * Reduced Motion Accessibility
+ * ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
