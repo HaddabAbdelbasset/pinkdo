@@ -58,6 +58,8 @@ export function DashboardPage() {
     addTask,
     updateTask,
     toggleTask,
+    toggleSubtask,
+    addSubtask,
     deleteTask,
     reorderTasks,
   } = useTasks();
@@ -177,7 +179,10 @@ export function DashboardPage() {
       if (priorityFilter !== 'all' && task.priority !== priorityFilter) return false;
       if (categoryFilter !== 'all' && task.category !== categoryFilter) return false;
       if (q) {
-        const haystack = `${task.title} ${task.description || ''} ${task.category || ''}`.toLowerCase();
+        const stepsText = Array.isArray(task.subtasks)
+          ? task.subtasks.map((s) => s.title).join(' ')
+          : '';
+        const haystack = `${task.title} ${task.description || ''} ${task.category || ''} ${stepsText}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
@@ -256,6 +261,21 @@ export function DashboardPage() {
     if (res.error) {
       showToast(res.error, 'error');
     }
+  };
+
+  const handleToggleSubtask = async (taskId, subtaskId) => {
+    const res = await toggleSubtask(taskId, subtaskId);
+    if (res.error) {
+      showToast(res.error, 'error');
+    }
+  };
+
+  const handleAddSubtask = async (taskId, stepTitle) => {
+    const res = await addSubtask(taskId, stepTitle);
+    if (res.error) {
+      showToast(res.error, 'error');
+    }
+    return res;
   };
 
   const handleConfirmDelete = async () => {
@@ -654,6 +674,8 @@ export function DashboardPage() {
                           key={task.id}
                           task={task}
                           onToggle={handleToggleTask}
+                          onToggleSubtask={handleToggleSubtask}
+                          onAddSubtask={handleAddSubtask}
                           onEdit={handleOpenEditModal}
                           onDelete={setDeletingTask}
                         />
@@ -665,20 +687,20 @@ export function DashboardPage() {
             )}
           </section>
 
-          {/* Signature Footer (extra bottom clearance on mobile for Floating Action Button) */}
-          <footer className="pt-2 pb-24 sm:pb-8">
+          {/* Signature Footer (extra bottom clearance on mobile for lifted FAB + Netlify badge) */}
+          <footer className="pt-2 pb-36 sm:pb-8">
             <LoveSignature variant="pill" />
           </footer>
         </main>
       </div>
 
-      {/* Mobile Thumb-Friendly Floating Action Button */}
+      {/* Mobile Thumb-Friendly Floating Action Button (lifted clear of Netlify's bottom-right badge) */}
       <button
         type="button"
         onClick={handleOpenCreateModal}
         aria-label="Create new task"
-        className="sm:hidden fixed right-5 z-40 pink-btn-primary w-14 h-14 rounded-full flex items-center justify-center shadow-xl cursor-pointer"
-        style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+        className="sm:hidden fixed right-4 z-40 pink-btn-primary w-14 h-14 rounded-full flex items-center justify-center shadow-xl cursor-pointer"
+        style={{ bottom: 'max(5.25rem, calc(env(safe-area-inset-bottom) + 4.75rem))' }}
       >
         <Plus className="w-6 h-6 stroke-[2.5]" aria-hidden="true" />
       </button>

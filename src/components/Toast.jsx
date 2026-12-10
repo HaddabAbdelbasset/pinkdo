@@ -12,7 +12,7 @@ export function Toast({ toast, onDismiss }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-24 sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm animate-toast-in"
+      className="fixed top-16 sm:top-auto sm:bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm animate-toast-in"
     >
       <div
         className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium shadow-xl"

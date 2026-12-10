@@ -3,8 +3,22 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 
 /**
- * Manages CRUD operations, optimistic UI updates, and persistent drag-and-drop
- * reordering for the authenticated user's private tasks.
+ * Normalizes a subtasks array into clean { id, title, completed } objects.
+ */
+function sanitizeSubtasks(subtasks) {
+  if (!Array.isArray(subtasks)) return [];
+  return subtasks
+    .map((item, idx) => ({
+      id: item?.id || `step-${Date.now()}-${idx}`,
+      title: String(item?.title || '').trim().slice(0, 200),
+      completed: Boolean(item?.completed),
+    }))
+    .filter((item) => item.title.length > 0);
+}
+
+/**
+ * Manages CRUD operations, optimistic UI updates, subtasks/steps checklists,
+ * and persistent drag-and-drop reordering for the authenticated user's private tasks.
  */
 export function useTasks() {
   const { user } = useAuth();
@@ -25,7 +39,7 @@ export function useTasks() {
 
     const { data, error: fetchError } = await supabase
       .from('tasks')
-      .select('id, user_id, title, description, due_date, priority, category, completed, position, created_at')
+      .select('id, user_id, title, description, due_date, priority, category, completed, position, subtasks, created_at')
       .eq('user_id', userId)
       .order('position', { ascending: true })
       .order('created_at', { ascending: false });
@@ -34,7 +48,12 @@ export function useTasks() {
       setError('Could not load your tasks. Please check your connection and try again.');
       console.error('Error fetching tasks:', fetchError);
     } else {
-      setTasks(data ?? []);
+      setTasks(
+        (data ?? []).map((item) => ({
+          ...item,
+          subtasks: Array.isArray(item.subtasks) ? item.subtasks : [],
+        }))
+      );
     }
 
     setLoading(false);
@@ -78,7 +97,14 @@ export function useTasks() {
   );
 
   const addTask = useCallback(
-    async ({ title, description = '', due_date = null, priority = 'medium', category = 'Personal' }) => {
+    async ({
+      title,
+      description = '',
+      due_date = null,
+      priority = 'medium',
+      category = 'Personal',
+      subtasks = [],
+    }) => {
       if (!user) return { error: 'You must be logged in to add tasks.' };
 
       const payload = {
@@ -90,6 +116,7 @@ export function useTasks() {
         category: category.trim() || 'Personal',
         completed: false,
         position: 0,
+        subtasks: sanitizeSubtasks(subtasks),
       };
 
       const { data, error: insertError } = await supabase
@@ -130,6 +157,7 @@ export function useTasks() {
         ...(updates.priority !== undefined ? { priority: updates.priority } : {}),
         ...(updates.category !== undefined ? { category: updates.category.trim() || 'Personal' } : {}),
         ...(updates.completed !== undefined ? { completed: Boolean(updates.completed) } : {}),
+        ...(updates.subtasks !== undefined ? { subtasks: sanitizeSubtasks(updates.subtasks) } : {}),
       };
 
       let snapshot = null;
@@ -163,6 +191,43 @@ export function useTasks() {
       const target = tasks.find((t) => t.id === taskId);
       if (!target) return { error: 'Task not found.' };
       return updateTask(taskId, { completed: !target.completed });
+    },
+    [tasks, updateTask]
+  );
+
+  const toggleSubtask = useCallback(
+    async (taskId, subtaskId) => {
+      const target = tasks.find((t) => t.id === taskId);
+      if (!target) return { error: 'Task not found.' };
+
+      const currentSteps = Array.isArray(target.subtasks) ? target.subtasks : [];
+      const nextSteps = currentSteps.map((step) =>
+        step.id === subtaskId ? { ...step, completed: !step.completed } : step
+      );
+      return updateTask(taskId, { subtasks: nextSteps });
+    },
+    [tasks, updateTask]
+  );
+
+  const addSubtask = useCallback(
+    async (taskId, stepTitle) => {
+      const trimmed = (stepTitle || '').trim();
+      if (!trimmed) return { error: 'Please enter a step title.' };
+
+      const target = tasks.find((t) => t.id === taskId);
+      if (!target) return { error: 'Task not found.' };
+
+      const currentSteps = Array.isArray(target.subtasks) ? target.subtasks : [];
+      const newStep = {
+        id:
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `step-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        title: trimmed.slice(0, 200),
+        completed: false,
+      };
+
+      return updateTask(taskId, { subtasks: [...currentSteps, newStep] });
     },
     [tasks, updateTask]
   );
@@ -235,6 +300,8 @@ export function useTasks() {
     addTask,
     updateTask,
     toggleTask,
+    toggleSubtask,
+    addSubtask,
     deleteTask,
     reorderTasks,
   };

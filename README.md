@@ -21,6 +21,7 @@ Each user signs up, logs in, and manages their own private tasks with a warm pin
   - In-app **Change password** modal accessible from any signed-in account (verifies current password before updating)
 - **Task Management (Private per user via PostgreSQL RLS)**
   - Add (inline quick-add or full modal), edit, delete (with confirmation dialog), and toggle completion with animated SVG checkmarks
+  - Multi-step checklists / subtasks inside any task (e.g., study chapters), with step progress bar, "Next" step indicator, and inline step creation
   - Fields: title, optional description, due date, priority (`Low`, `Medium`, `High`), and category
   - Filter by status (`All`, `Active`, `Completed`, `Overdue`), priority, and category
   - Instant search across titles, notes, and categories

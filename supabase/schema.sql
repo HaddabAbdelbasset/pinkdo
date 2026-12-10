@@ -21,8 +21,14 @@ create table if not exists public.tasks (
   completed boolean not null default false,
   position integer not null default 0
     constraint tasks_position_non_negative check (position >= 0),
+  subtasks jsonb not null default '[]'::jsonb
+    constraint tasks_subtasks_is_array check (jsonb_typeof(subtasks) = 'array'),
   created_at timestamptz not null default now()
 );
+
+-- Safe idempotent migration for existing installations
+alter table public.tasks
+  add column if not exists subtasks jsonb not null default '[]'::jsonb;
 
 -- 2. Performance indexes for per-user queries, ordering, and due-date sorting
 create index if not exists idx_tasks_user_position

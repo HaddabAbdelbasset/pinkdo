@@ -4,10 +4,13 @@ import { CSS } from '@dnd-kit/utilities';
 import {
   AlertCircle,
   Calendar,
+  Check,
   ChevronDown,
   ChevronUp,
   GripVertical,
+  ListChecks,
   Pencil,
+  Plus,
   Trash2,
 } from 'lucide-react';
 import {
@@ -42,9 +45,28 @@ const PRIORITY_STYLES = {
  * Individual tactile task row with drag-and-drop support, animated SVG checkmark,
  * overdue highlighting, expandable notes, and edit/delete controls.
  */
-export function TaskItem({ task, onToggle, onEdit, onDelete, isDragDisabled = false }) {
+export function TaskItem({
+  task,
+  onToggle,
+  onToggleSubtask,
+  onAddSubtask,
+  onEdit,
+  onDelete,
+  isDragDisabled = false,
+}) {
   const [expanded, setExpanded] = useState(false);
   const [justChecked, setJustChecked] = useState(false);
+
+  const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+  const totalSteps = subtasks.length;
+  const completedSteps = subtasks.filter((s) => s.completed).length;
+  const stepPercent = totalSteps === 0 ? 0 : Math.round((completedSteps / totalSteps) * 100);
+  const nextStepId = subtasks.find((s) => !s.completed)?.id ?? null;
+
+  // Show steps open by default for active tasks that have steps; collapsed if task is already done
+  const [stepsOpen, setStepsOpen] = useState(() => totalSteps > 0 && !task.completed);
+  const [inlineStepText, setInlineStepText] = useState('');
+  const [addingInlineStep, setAddingInlineStep] = useState(false);
 
   const {
     attributes,
@@ -78,6 +100,19 @@ export function TaskItem({ task, onToggle, onEdit, onDelete, isDragDisabled = fa
       window.setTimeout(() => setJustChecked(false), 320);
     }
     onToggle(task.id);
+  };
+
+  const handleInlineAddStep = async (e) => {
+    e.preventDefault();
+    const trimmed = inlineStepText.trim();
+    if (!trimmed || addingInlineStep || !onAddSubtask) return;
+    setAddingInlineStep(true);
+    const res = await onAddSubtask(task.id, trimmed);
+    setAddingInlineStep(false);
+    if (!res?.error) {
+      setInlineStepText('');
+      setStepsOpen(true);
+    }
   };
 
   return (
@@ -275,7 +310,152 @@ export function TaskItem({ task, onToggle, onEdit, onDelete, isDragDisabled = fa
                 <span>{overdue ? `Overdue · ${dueDateLabel}` : dueDateLabel}</span>
               </span>
             )}
+            {/* Steps / Checklist Counter Pill */}
+            {totalSteps > 0 && (
+              <button
+                type="button"
+                onClick={() => setStepsOpen((prev) => !prev)}
+                aria-expanded={stepsOpen}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer"
+                style={{
+                  backgroundColor:
+                    completedSteps === totalSteps
+                      ? 'var(--priority-low-bg)'
+                      : 'var(--surface-light)',
+                  color:
+                    completedSteps === totalSteps
+                      ? 'var(--priority-low-text)'
+                      : 'var(--rose-deep)',
+                }}
+              >
+                <ListChecks className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>
+                  {completedSteps}/{totalSteps} steps
+                </span>
+                {stepsOpen ? (
+                  <ChevronUp className="w-3 h-3" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-3 h-3" aria-hidden="true" />
+                )}
+              </button>
+            )}
           </div>
+
+          {/* Interactive Steps / Subtasks Checklist inside the task */}
+          {totalSteps > 0 && stepsOpen && (
+            <div
+              className="mt-2.5 pt-2.5 space-y-2"
+              style={{ borderTop: '1px solid var(--border-soft)' }}
+            >
+              {/* Mini step progress bar */}
+              <div className="flex items-center gap-2">
+                <div
+                  className="h-1.5 flex-1 rounded-full overflow-hidden"
+                  style={{ backgroundColor: 'var(--surface-light)' }}
+                  aria-hidden="true"
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${stepPercent}%`,
+                      backgroundColor:
+                        completedSteps === totalSteps
+                          ? 'var(--priority-low-bar)'
+                          : 'var(--pink-primary)',
+                    }}
+                  />
+                </div>
+                <span className="text-[11px] font-medium shrink-0" style={{ color: 'var(--text-subtle)' }}>
+                  {completedSteps === totalSteps ? 'All steps done' : `${stepPercent}%`}
+                </span>
+              </div>
+
+              {/* Checkable steps list */}
+              <ul className="space-y-1" aria-label={`Steps for ${task.title}`}>
+                {subtasks.map((step) => {
+                  const isNext = !task.completed && step.id === nextStepId;
+                  return (
+                    <li key={step.id}>
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={step.completed}
+                        onClick={() => onToggleSubtask?.(task.id, step.id)}
+                        className="w-full min-h-[38px] flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left transition-colors cursor-pointer hover:bg-[var(--surface-hover)] active:scale-[0.995]"
+                        style={{
+                          backgroundColor: isNext ? 'var(--surface-subtle)' : 'transparent',
+                        }}
+                      >
+                        <span
+                          className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors"
+                          style={{
+                            backgroundColor: step.completed ? 'var(--pink-primary)' : 'transparent',
+                            border: `1.5px solid ${
+                              step.completed
+                                ? 'var(--pink-primary)'
+                                : isNext
+                                  ? 'var(--pink-primary)'
+                                  : 'var(--border-strong)'
+                            }`,
+                          }}
+                          aria-hidden="true"
+                        >
+                          {step.completed && <Check className="w-3 h-3 text-white stroke-[3]" />}
+                        </span>
+
+                        <span
+                          className="flex-1 text-xs sm:text-[13px] leading-snug break-words"
+                          style={{
+                            color: step.completed ? 'var(--text-subtle)' : 'var(--text-dark)',
+                            textDecoration: step.completed ? 'line-through' : 'none',
+                            fontWeight: isNext ? 500 : 400,
+                          }}
+                        >
+                          {step.title}
+                        </span>
+
+                        {isNext && (
+                          <span
+                            className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full shrink-0"
+                            style={{
+                              backgroundColor: 'var(--surface-light)',
+                              color: 'var(--rose-deep)',
+                            }}
+                          >
+                            Next
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Inline quick-add step right inside the task */}
+              {onAddSubtask && (
+                <form onSubmit={handleInlineAddStep} className="flex items-center gap-1.5 pt-0.5">
+                  <input
+                    type="text"
+                    maxLength={200}
+                    value={inlineStepText}
+                    onChange={(e) => setInlineStepText(e.target.value)}
+                    placeholder="Add another step…"
+                    aria-label={`Add a step to ${task.title}`}
+                    disabled={addingInlineStep}
+                    className="pink-input flex-1 rounded-xl px-3 py-1.5 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!inlineStepText.trim() || addingInlineStep}
+                    aria-label={`Save new step to ${task.title}`}
+                    className="pink-btn-secondary inline-flex items-center justify-center rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </article>
